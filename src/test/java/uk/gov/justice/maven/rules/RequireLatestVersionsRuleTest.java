@@ -3,11 +3,12 @@ package uk.gov.justice.maven.rules;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import org.mockito.junit.jupiter.MockitoExtension;
 import uk.gov.justice.maven.rules.service.ArtifactComparator;
 import uk.gov.justice.maven.rules.service.ArtifactComparatorFactory;
 import uk.gov.justice.maven.rules.service.ArtifactFinder;
 import uk.gov.justice.maven.rules.service.ArtifactFinderFactory;
-import uk.gov.justice.maven.rules.service.ArtifactVersionCheckingService;
+import uk.gov.justice.maven.rules.service.PluginDependencyVersionCheckingService;
 import uk.gov.justice.maven.rules.service.MavenArtifactFinder;
 
 import java.util.List;
@@ -18,13 +19,12 @@ import org.apache.maven.enforcer.rule.api.EnforcerRuleHelper;
 import org.apache.maven.monitor.logging.DefaultLog;
 import org.apache.maven.plugin.logging.Log;
 import org.apache.maven.project.MavenProject;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.runners.MockitoJUnitRunner;
 
-@RunWith(MockitoJUnitRunner.class)
+@ExtendWith(MockitoExtension.class)
 public class RequireLatestVersionsRuleTest {
 
     private static final ArtifactResolver NOT_USED_ARTIFACT_RESOLVER = null;
@@ -34,7 +34,7 @@ public class RequireLatestVersionsRuleTest {
     private static final Log NOT_USED_LOG = null;
 
     @Mock
-    private ArtifactVersionCheckingService artifactVersionCheckingService;
+    private PluginDependencyVersionCheckingService pluginDependencyVersionCheckingService;
 
     @Mock
     private EnforcerRuleHelper helper;
@@ -67,6 +67,6 @@ public class RequireLatestVersionsRuleTest {
 
         requireLatestVersionsRule.execute(helper);
 
-        verify(artifactVersionCheckingService).checkVersionMismatches(mavenProject, artifactFinder, artifactComparator, log);
+        verify(pluginDependencyVersionCheckingService).checkVersionMismatches(mavenProject, artifactFinder, artifactComparator, log);
     }
 }

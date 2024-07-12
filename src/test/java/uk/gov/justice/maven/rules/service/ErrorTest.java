@@ -5,7 +5,7 @@ import static org.hamcrest.core.Is.is;
 
 import net.diibadaaba.zipdiff.Differences;
 import org.apache.maven.model.Dependency;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 public class ErrorTest {
 

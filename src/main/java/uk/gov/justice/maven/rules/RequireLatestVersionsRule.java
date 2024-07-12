@@ -7,7 +7,7 @@ import uk.gov.justice.maven.rules.service.ArtifactComparator;
 import uk.gov.justice.maven.rules.service.ArtifactComparatorFactory;
 import uk.gov.justice.maven.rules.service.ArtifactFinder;
 import uk.gov.justice.maven.rules.service.ArtifactFinderFactory;
-import uk.gov.justice.maven.rules.service.ArtifactVersionCheckingService;
+import uk.gov.justice.maven.rules.service.PluginDependencyVersionCheckingService;
 import uk.gov.justice.maven.rules.service.CheckablePlugins;
 import uk.gov.justice.maven.rules.service.RuleException;
 
@@ -21,7 +21,7 @@ import org.codehaus.plexus.component.repository.exception.ComponentLookupExcepti
 
 public class RequireLatestVersionsRule implements EnforcerRule {
 
-    private ArtifactVersionCheckingService artifactVersionCheckingService = new ArtifactVersionCheckingService(new CheckablePlugins());
+    private PluginDependencyVersionCheckingService pluginDependencyVersionCheckingService = new PluginDependencyVersionCheckingService(new CheckablePlugins());
     private ArtifactFinderFactory artifactFinderFactory = new ArtifactFinderFactory();
     private ArtifactComparatorFactory artifactComparatorFactory = new ArtifactComparatorFactory();
     private String filter;
@@ -36,7 +36,7 @@ public class RequireLatestVersionsRule implements EnforcerRule {
             final ArtifactFinder artifactFinder = artifactFinderFactory.artifactFinderFrom(helper);
             final ArtifactComparator artifactComparator = artifactComparatorFactory.artifactComparatorOf(filter, log);
 
-            artifactVersionCheckingService.checkVersionMismatches(
+            pluginDependencyVersionCheckingService.checkVersionMismatches(
                     mavenProject,
                     artifactFinder,
                     artifactComparator,

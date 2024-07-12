@@ -15,7 +15,7 @@ import org.apache.maven.model.Dependency;
 import org.apache.maven.plugin.logging.Log;
 import org.apache.maven.project.MavenProject;
 
-public class ArtifactVersionCheckingService {
+public class PluginDependencyVersionCheckingService {
 
     private static final Comparator<String> VERSION_COMPARATOR = comparing(DefaultArtifactVersion::new);
     private static final String RAML = "raml";
@@ -23,7 +23,7 @@ public class ArtifactVersionCheckingService {
 
     private final CheckablePlugins checkablePlugins;
 
-    public ArtifactVersionCheckingService(final CheckablePlugins checkablePlugins) {
+    public PluginDependencyVersionCheckingService(final CheckablePlugins checkablePlugins) {
         this.checkablePlugins = checkablePlugins;
     }
 
