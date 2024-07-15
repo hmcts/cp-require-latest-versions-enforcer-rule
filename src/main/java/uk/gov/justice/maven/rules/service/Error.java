@@ -7,25 +7,42 @@ import org.apache.maven.model.Dependency;
 //todo add tests
 public class Error {
 
-    private Dependency ramlDependency;
+    private Dependency dependency;
     private String releasedVersion;
     private Differences differences;
 
-    public Error(final Dependency ramlDependency,
+    public Error(final Dependency dependency,
                  final String artifactVersion,
                  final Differences differences) {
-        this.ramlDependency = ramlDependency;
+        this.dependency = dependency;
         this.releasedVersion = artifactVersion;
         this.differences = differences;
     }
 
+    public Error(final Dependency dependency,
+                  final String artifactVersion) {
+        this.dependency = dependency;
+        this.releasedVersion = artifactVersion;
+    }
+
     @Override
     public String toString() {
-        return "\nError{" +
-                "ramlDependency=" + ramlDependency +
-                ", releasedVersion='" + releasedVersion + '\'' +
-                ", differences:\n'" + toString(differences) +
-                '}';
+        if (differences == null) {
+            return """
+                    Error{
+                        dependency=%s
+                        , releasedVersion='%s'
+                    }
+                    """.formatted(dependency, releasedVersion);
+        }
+
+        return """
+                    Error{
+                        dependency=%s
+                        , releasedVersion='%s'
+                        , differences:'%s'
+                    }
+                    """.formatted(dependency, releasedVersion, toString(differences));
     }
 
     public String toString(final Differences differences) {

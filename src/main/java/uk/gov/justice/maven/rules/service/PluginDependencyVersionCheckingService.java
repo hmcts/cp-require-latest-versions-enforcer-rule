@@ -1,30 +1,26 @@
 package uk.gov.justice.maven.rules.service;
 
-import static java.util.Comparator.comparing;
-import static org.codehaus.plexus.util.StringUtils.isEmpty;
-
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Optional;
-import java.util.function.Function;
-
-import org.apache.maven.artifact.Artifact;
-import org.apache.maven.artifact.versioning.DefaultArtifactVersion;
 import org.apache.maven.model.Dependency;
 import org.apache.maven.plugin.logging.Log;
 import org.apache.maven.project.MavenProject;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+import static org.codehaus.plexus.util.StringUtils.isEmpty;
+
 public class PluginDependencyVersionCheckingService {
 
-    private static final Comparator<String> VERSION_COMPARATOR = comparing(DefaultArtifactVersion::new);
     private static final String RAML = "raml";
     private static final String SNAPSHOT = "SNAPSHOT";
 
     private final CheckablePlugins checkablePlugins;
+    private final VersionValidator versionValidator;
 
-    public PluginDependencyVersionCheckingService(final CheckablePlugins checkablePlugins) {
+    public PluginDependencyVersionCheckingService(final CheckablePlugins checkablePlugins, final VersionValidator versionValidator) {
         this.checkablePlugins = checkablePlugins;
+        this.versionValidator = versionValidator;
     }
 
     public void checkVersionMismatches(final MavenProject mavenProject,
@@ -67,20 +63,9 @@ public class PluginDependencyVersionCheckingService {
         log.debug("verifying " + dependency.toString());
 
         return artifactFinder.latestArtifactOf(dependency)
-                .filter(isLastReleaseVersionGreaterThanVersionOf(dependency)::apply)
+                .filter(versionValidator.isLastReleaseVersionGreaterThanVersionOf(dependency)::apply)
                 .flatMap(lastReleasedArtifact -> artifactFinder.artifactOf(dependency)
                         .flatMap(artifact -> artifactComparator.findDifferences(artifact.getFile(), lastReleasedArtifact.getFile())
                                 .map(difference -> new Error(dependency, lastReleasedArtifact.getVersion(), difference))));
-    }
-
-    private Function<Artifact, Boolean> isLastReleaseVersionGreaterThanVersionOf(final Dependency dependency) {
-
-        return (lastReleasedArtifact) -> {
-
-            final String lastReleasedVersion = lastReleasedArtifact.getVersion();
-            final String currentVersion = dependency.getVersion();
-
-            return VERSION_COMPARATOR.compare(lastReleasedVersion, currentVersion) > 0;
-        };
     }
 }

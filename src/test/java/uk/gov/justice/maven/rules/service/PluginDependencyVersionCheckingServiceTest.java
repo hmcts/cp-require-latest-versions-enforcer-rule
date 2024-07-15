@@ -7,9 +7,9 @@ import org.apache.maven.model.Dependency;
 import org.apache.maven.model.Plugin;
 import org.apache.maven.plugin.logging.Log;
 import org.apache.maven.project.MavenProject;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -48,15 +48,19 @@ public class PluginDependencyVersionCheckingServiceTest {
     @Mock
     private CheckablePlugins checkablePlugins;
 
-    @InjectMocks
-    private PluginDependencyVersionCheckingService apiConvergenceService;
+    private PluginDependencyVersionCheckingService pluginDependencyVersionCheckingService;
+
+    @BeforeEach
+    void setUp() {
+        this.pluginDependencyVersionCheckingService = new PluginDependencyVersionCheckingService(checkablePlugins, new VersionValidator());
+    }
 
     @Test
     public void shouldPassWhenNoPluginsFound() throws Exception {
 
         when(mavenProject.getBuildPlugins()).thenReturn(emptyList());
 
-        apiConvergenceService.checkVersionMismatches(mavenProject, artifactFinder, artifactComparator, log);
+        pluginDependencyVersionCheckingService.checkVersionMismatches(mavenProject, artifactFinder, artifactComparator, log);
 
         verifyNoInteractions(artifactFinder);
     }
@@ -66,7 +70,7 @@ public class PluginDependencyVersionCheckingServiceTest {
 
         when(mavenProject.getBuildPlugins()).thenReturn(singletonList(ramlPlugin()));
 
-        apiConvergenceService.checkVersionMismatches(mavenProject, artifactFinder, artifactComparator, log);
+        pluginDependencyVersionCheckingService.checkVersionMismatches(mavenProject, artifactFinder, artifactComparator, log);
 
         verifyNoInteractions(artifactFinder);
     }
@@ -78,7 +82,7 @@ public class PluginDependencyVersionCheckingServiceTest {
 
         when(mavenProject.getBuildPlugins()).thenReturn(singletonList(ramlPlugin()));
 
-        apiConvergenceService.checkVersionMismatches(mavenProject, artifactFinder, artifactComparator, log);
+        pluginDependencyVersionCheckingService.checkVersionMismatches(mavenProject, artifactFinder, artifactComparator, log);
 
         verifyNoInteractions(artifactFinder);
     }
@@ -92,7 +96,7 @@ public class PluginDependencyVersionCheckingServiceTest {
 
         when(mavenProject.getBuildPlugins()).thenReturn(singletonList(ramlPlugin()));
 
-        apiConvergenceService.checkVersionMismatches(mavenProject, artifactFinder, artifactComparator, log);
+        pluginDependencyVersionCheckingService.checkVersionMismatches(mavenProject, artifactFinder, artifactComparator, log);
     }
 
     @Test
@@ -104,7 +108,7 @@ public class PluginDependencyVersionCheckingServiceTest {
 
         when(mavenProject.getBuildPlugins()).thenReturn(singletonList(ramlPlugin()));
 
-        apiConvergenceService.checkVersionMismatches(mavenProject, artifactFinder, artifactComparator, log);
+        pluginDependencyVersionCheckingService.checkVersionMismatches(mavenProject, artifactFinder, artifactComparator, log);
     }
 
     @Test
@@ -124,7 +128,7 @@ public class PluginDependencyVersionCheckingServiceTest {
         when(artifactFinder.artifactOf(dependency)).thenReturn(artifactOf(version, file));
         when(artifactComparator.findDifferences(file, file2)).thenReturn(Optional.of(new Differences()));
 
-        final RuleException e = assertThrows(RuleException.class, () -> apiConvergenceService.checkVersionMismatches(mavenProject, artifactFinder, artifactComparator, log));
+        final RuleException e = assertThrows(RuleException.class, () -> pluginDependencyVersionCheckingService.checkVersionMismatches(mavenProject, artifactFinder, artifactComparator, log));
         assertThat(e.getMessage(), containsString("Rule has failed as found higher released versions of dependencies:"));
     }
 
@@ -137,7 +141,7 @@ public class PluginDependencyVersionCheckingServiceTest {
 
         when(mavenProject.getBuildPlugins()).thenReturn(singletonList(ramlPlugin()));
 
-        apiConvergenceService.checkVersionMismatches(mavenProject, artifactFinder, artifactComparator, log);
+        pluginDependencyVersionCheckingService.checkVersionMismatches(mavenProject, artifactFinder, artifactComparator, log);
     }
 
     private Optional<Artifact> artifactOf(final String version) {

@@ -1,18 +1,5 @@
 package uk.gov.justice.maven.rules;
 
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-
-import org.mockito.junit.jupiter.MockitoExtension;
-import uk.gov.justice.maven.rules.service.ArtifactComparator;
-import uk.gov.justice.maven.rules.service.ArtifactComparatorFactory;
-import uk.gov.justice.maven.rules.service.ArtifactFinder;
-import uk.gov.justice.maven.rules.service.ArtifactFinderFactory;
-import uk.gov.justice.maven.rules.service.PluginDependencyVersionCheckingService;
-import uk.gov.justice.maven.rules.service.MavenArtifactFinder;
-
-import java.util.List;
-
 import org.apache.maven.artifact.repository.ArtifactRepository;
 import org.apache.maven.artifact.resolver.ArtifactResolver;
 import org.apache.maven.enforcer.rule.api.EnforcerRuleHelper;
@@ -23,9 +10,16 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import uk.gov.justice.maven.rules.service.*;
+
+import java.util.List;
+
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-public class RequireLatestVersionsRuleTest {
+public class RequireLatestRamlVersionsRuleTest {
 
     private static final ArtifactResolver NOT_USED_ARTIFACT_RESOLVER = null;
     private static final ArtifactRepository NOT_USED_LOCAL_REPOSITORY = null;
@@ -46,7 +40,7 @@ public class RequireLatestVersionsRuleTest {
     private ArtifactComparatorFactory artifactComparatorFactory;
 
     @InjectMocks
-    private RequireLatestVersionsRule requireLatestVersionsRule;
+    private RequireLatestRamlVersionsRule requireLatestRamlVersionsRule;
 
     @Test
     public void shouldExecuteServiceCheckingVersionMismatches() throws Exception {
@@ -63,9 +57,9 @@ public class RequireLatestVersionsRuleTest {
         when(artifactFinderFactory.artifactFinderFrom(helper)).thenReturn(artifactFinder);
         when(artifactComparatorFactory.artifactComparatorOf(filter, log)).thenReturn(artifactComparator);
 
-        requireLatestVersionsRule.setFilter(filter);
+        requireLatestRamlVersionsRule.setFilter(filter);
 
-        requireLatestVersionsRule.execute(helper);
+        requireLatestRamlVersionsRule.execute(helper);
 
         verify(pluginDependencyVersionCheckingService).checkVersionMismatches(mavenProject, artifactFinder, artifactComparator, log);
     }
