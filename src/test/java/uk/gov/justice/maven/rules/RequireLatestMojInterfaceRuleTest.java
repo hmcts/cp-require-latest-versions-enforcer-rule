@@ -1,31 +1,25 @@
 package uk.gov.justice.maven.rules;
 
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-
-import uk.gov.justice.maven.rules.service.ArtifactComparator;
-import uk.gov.justice.maven.rules.service.ArtifactComparatorFactory;
-import uk.gov.justice.maven.rules.service.ArtifactFinder;
-import uk.gov.justice.maven.rules.service.ArtifactFinderFactory;
-import uk.gov.justice.maven.rules.service.ArtifactVersionCheckingService;
-import uk.gov.justice.maven.rules.service.MavenArtifactFinder;
-
-import java.util.List;
-
 import org.apache.maven.artifact.repository.ArtifactRepository;
 import org.apache.maven.artifact.resolver.ArtifactResolver;
 import org.apache.maven.enforcer.rule.api.EnforcerRuleHelper;
 import org.apache.maven.monitor.logging.DefaultLog;
 import org.apache.maven.plugin.logging.Log;
 import org.apache.maven.project.MavenProject;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.runners.MockitoJUnitRunner;
+import org.mockito.junit.jupiter.MockitoExtension;
+import uk.gov.justice.maven.rules.service.*;
 
-@RunWith(MockitoJUnitRunner.class)
-public class RequireLatestVersionsRuleTest {
+import java.util.List;
+
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+@ExtendWith(MockitoExtension.class)
+public class RequireLatestMojInterfaceRuleTest {
 
     private static final ArtifactResolver NOT_USED_ARTIFACT_RESOLVER = null;
     private static final ArtifactRepository NOT_USED_LOCAL_REPOSITORY = null;
@@ -34,7 +28,7 @@ public class RequireLatestVersionsRuleTest {
     private static final Log NOT_USED_LOG = null;
 
     @Mock
-    private ArtifactVersionCheckingService artifactVersionCheckingService;
+    private PluginDependencyVersionCheckingService pluginDependencyVersionCheckingService;
 
     @Mock
     private EnforcerRuleHelper helper;
@@ -46,7 +40,7 @@ public class RequireLatestVersionsRuleTest {
     private ArtifactComparatorFactory artifactComparatorFactory;
 
     @InjectMocks
-    private RequireLatestVersionsRule requireLatestVersionsRule;
+    private RequireLatestMojInterfaceRule requireLatestMojInterfaceRule;
 
     @Test
     public void shouldExecuteServiceCheckingVersionMismatches() throws Exception {
@@ -63,10 +57,10 @@ public class RequireLatestVersionsRuleTest {
         when(artifactFinderFactory.artifactFinderFrom(helper)).thenReturn(artifactFinder);
         when(artifactComparatorFactory.artifactComparatorOf(filter, log)).thenReturn(artifactComparator);
 
-        requireLatestVersionsRule.setFilter(filter);
+        requireLatestMojInterfaceRule.setFilter(filter);
 
-        requireLatestVersionsRule.execute(helper);
+        requireLatestMojInterfaceRule.execute(helper);
 
-        verify(artifactVersionCheckingService).checkVersionMismatches(mavenProject, artifactFinder, artifactComparator, log);
+        verify(pluginDependencyVersionCheckingService).checkVersionMismatches(mavenProject, artifactFinder, artifactComparator, log);
     }
 }

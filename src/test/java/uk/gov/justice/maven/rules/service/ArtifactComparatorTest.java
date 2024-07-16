@@ -1,22 +1,22 @@
 package uk.gov.justice.maven.rules.service;
 
+import net.diibadaaba.zipdiff.Differences;
+import org.apache.maven.plugin.logging.Log;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.io.File;
+import java.util.Optional;
+
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.core.Is.is;
 import static org.hamcrest.core.IsNull.notNullValue;
 import static org.hamcrest.core.IsNull.nullValue;
 
-import java.io.File;
-import java.util.Optional;
-
-import net.diibadaaba.zipdiff.Differences;
-import org.apache.maven.plugin.logging.Log;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.mockito.Mock;
-import org.mockito.runners.MockitoJUnitRunner;
-
-@RunWith(MockitoJUnitRunner.class)
+@ExtendWith(MockitoExtension.class)
 public class ArtifactComparatorTest {
 
     private static final String FILTER = "^((?!file4).)*$";
@@ -28,7 +28,7 @@ public class ArtifactComparatorTest {
     private File file1;
     private File file2;
 
-    @Before
+    @BeforeEach
     public void setup() {
         ClassLoader classLoader = getClass().getClassLoader();
         file1 = new File(classLoader.getResource("jars/version1.jar").getFile());

@@ -1,14 +1,5 @@
 package uk.gov.justice.maven.rules.service;
 
-import static java.util.Collections.emptyList;
-import static java.util.Collections.singletonList;
-import static java.util.Optional.empty;
-import static org.mockito.Mockito.verifyZeroInteractions;
-import static org.mockito.Mockito.when;
-
-import java.io.File;
-import java.util.Optional;
-
 import net.diibadaaba.zipdiff.Differences;
 import org.apache.maven.artifact.Artifact;
 import org.apache.maven.artifact.DefaultArtifact;
@@ -16,16 +7,25 @@ import org.apache.maven.model.Dependency;
 import org.apache.maven.model.Plugin;
 import org.apache.maven.plugin.logging.Log;
 import org.apache.maven.project.MavenProject;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.ExpectedException;
-import org.junit.runner.RunWith;
-import org.mockito.InjectMocks;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
-import org.mockito.runners.MockitoJUnitRunner;
+import org.mockito.junit.jupiter.MockitoExtension;
 
-@RunWith(MockitoJUnitRunner.class)
-public class ArtifactVersionCheckingServiceTest {
+import java.io.File;
+import java.util.Optional;
+
+import static java.util.Collections.emptyList;
+import static java.util.Collections.singletonList;
+import static org.hamcrest.CoreMatchers.containsString;
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
+
+@ExtendWith(MockitoExtension.class)
+public class PluginDependencyVersionCheckingServiceTest {
 
     @Mock
     private ArtifactFinder artifactFinder;
@@ -48,20 +48,21 @@ public class ArtifactVersionCheckingServiceTest {
     @Mock
     private CheckablePlugins checkablePlugins;
 
-    @InjectMocks
-    private ArtifactVersionCheckingService apiConvergenceService;
+    private PluginDependencyVersionCheckingService pluginDependencyVersionCheckingService;
 
-    @Rule
-    public ExpectedException thrown = ExpectedException.none();
+    @BeforeEach
+    void setUp() {
+        this.pluginDependencyVersionCheckingService = new PluginDependencyVersionCheckingService(checkablePlugins, new VersionValidator());
+    }
 
     @Test
     public void shouldPassWhenNoPluginsFound() throws Exception {
 
         when(mavenProject.getBuildPlugins()).thenReturn(emptyList());
 
-        apiConvergenceService.checkVersionMismatches(mavenProject, artifactFinder, artifactComparator, log);
+        pluginDependencyVersionCheckingService.checkVersionMismatches(mavenProject, artifactFinder, artifactComparator, log);
 
-        verifyZeroInteractions(artifactFinder);
+        verifyNoInteractions(artifactFinder);
     }
 
     @Test
@@ -69,9 +70,9 @@ public class ArtifactVersionCheckingServiceTest {
 
         when(mavenProject.getBuildPlugins()).thenReturn(singletonList(ramlPlugin()));
 
-        apiConvergenceService.checkVersionMismatches(mavenProject, artifactFinder, artifactComparator, log);
+        pluginDependencyVersionCheckingService.checkVersionMismatches(mavenProject, artifactFinder, artifactComparator, log);
 
-        verifyZeroInteractions(artifactFinder);
+        verifyNoInteractions(artifactFinder);
     }
 
     @Test
@@ -81,9 +82,9 @@ public class ArtifactVersionCheckingServiceTest {
 
         when(mavenProject.getBuildPlugins()).thenReturn(singletonList(ramlPlugin()));
 
-        apiConvergenceService.checkVersionMismatches(mavenProject, artifactFinder, artifactComparator, log);
+        pluginDependencyVersionCheckingService.checkVersionMismatches(mavenProject, artifactFinder, artifactComparator, log);
 
-        verifyZeroInteractions(artifactFinder);
+        verifyNoInteractions(artifactFinder);
     }
 
     @Test
@@ -94,9 +95,8 @@ public class ArtifactVersionCheckingServiceTest {
         ramlPlugin().addDependency(dependency);
 
         when(mavenProject.getBuildPlugins()).thenReturn(singletonList(ramlPlugin()));
-        when(artifactFinder.latestArtifactOf(dependency)).thenReturn(artifactOf("2.0.188"));
 
-        apiConvergenceService.checkVersionMismatches(mavenProject, artifactFinder, artifactComparator, log);
+        pluginDependencyVersionCheckingService.checkVersionMismatches(mavenProject, artifactFinder, artifactComparator, log);
     }
 
     @Test
@@ -107,9 +107,8 @@ public class ArtifactVersionCheckingServiceTest {
         ramlPlugin().addDependency(dependency);
 
         when(mavenProject.getBuildPlugins()).thenReturn(singletonList(ramlPlugin()));
-        when(artifactFinder.latestArtifactOf(dependency)).thenReturn(empty());
 
-        apiConvergenceService.checkVersionMismatches(mavenProject, artifactFinder, artifactComparator, log);
+        pluginDependencyVersionCheckingService.checkVersionMismatches(mavenProject, artifactFinder, artifactComparator, log);
     }
 
     @Test
@@ -123,16 +122,14 @@ public class ArtifactVersionCheckingServiceTest {
         dependency.setClassifier("raml");
         ramlPlugin.addDependency(dependency);
 
-        thrown.expect(RuleException.class);
-        thrown.expectMessage("Rule has failed as found higher released versions of dependencies:");
-
         when(mavenProject.getBuildPlugins()).thenReturn(singletonList(ramlPlugin));
         when(checkablePlugins.isCheckablePlugin(ramlPlugin)).thenReturn(true);
         when(artifactFinder.latestArtifactOf(dependency)).thenReturn(artifactOf(latestVersion, file2));
         when(artifactFinder.artifactOf(dependency)).thenReturn(artifactOf(version, file));
         when(artifactComparator.findDifferences(file, file2)).thenReturn(Optional.of(new Differences()));
 
-        apiConvergenceService.checkVersionMismatches(mavenProject, artifactFinder, artifactComparator, log);
+        final RuleException e = assertThrows(RuleException.class, () -> pluginDependencyVersionCheckingService.checkVersionMismatches(mavenProject, artifactFinder, artifactComparator, log));
+        assertThat(e.getMessage(), containsString("Rule has failed as found higher released versions of dependencies:"));
     }
 
     @Test
@@ -143,9 +140,8 @@ public class ArtifactVersionCheckingServiceTest {
         ramlPlugin().addDependency(dependency);
 
         when(mavenProject.getBuildPlugins()).thenReturn(singletonList(ramlPlugin()));
-        when(artifactFinder.latestArtifactOf(dependency)).thenReturn(artifactOf("2.0.188"));
 
-        apiConvergenceService.checkVersionMismatches(mavenProject, artifactFinder, artifactComparator, log);
+        pluginDependencyVersionCheckingService.checkVersionMismatches(mavenProject, artifactFinder, artifactComparator, log);
     }
 
     private Optional<Artifact> artifactOf(final String version) {

@@ -1,16 +1,6 @@
 package uk.gov.justice.maven.rules;
 
 
-import static java.lang.String.format;
-
-import uk.gov.justice.maven.rules.service.ArtifactComparator;
-import uk.gov.justice.maven.rules.service.ArtifactComparatorFactory;
-import uk.gov.justice.maven.rules.service.ArtifactFinder;
-import uk.gov.justice.maven.rules.service.ArtifactFinderFactory;
-import uk.gov.justice.maven.rules.service.ArtifactVersionCheckingService;
-import uk.gov.justice.maven.rules.service.CheckablePlugins;
-import uk.gov.justice.maven.rules.service.RuleException;
-
 import org.apache.maven.enforcer.rule.api.EnforcerRule;
 import org.apache.maven.enforcer.rule.api.EnforcerRuleException;
 import org.apache.maven.enforcer.rule.api.EnforcerRuleHelper;
@@ -18,10 +8,13 @@ import org.apache.maven.plugin.logging.Log;
 import org.apache.maven.project.MavenProject;
 import org.codehaus.plexus.component.configurator.expression.ExpressionEvaluationException;
 import org.codehaus.plexus.component.repository.exception.ComponentLookupException;
+import uk.gov.justice.maven.rules.service.*;
 
-public class RequireLatestVersionsRule implements EnforcerRule {
+import static java.lang.String.format;
 
-    private ArtifactVersionCheckingService artifactVersionCheckingService = new ArtifactVersionCheckingService(new CheckablePlugins());
+public class RequireLatestMojInterfaceRule implements EnforcerRule {
+
+    private PluginDependencyVersionCheckingService pluginDependencyVersionCheckingService = new PluginDependencyVersionCheckingService(new CheckablePlugins(), new VersionValidator());
     private ArtifactFinderFactory artifactFinderFactory = new ArtifactFinderFactory();
     private ArtifactComparatorFactory artifactComparatorFactory = new ArtifactComparatorFactory();
     private String filter;
@@ -36,7 +29,7 @@ public class RequireLatestVersionsRule implements EnforcerRule {
             final ArtifactFinder artifactFinder = artifactFinderFactory.artifactFinderFrom(helper);
             final ArtifactComparator artifactComparator = artifactComparatorFactory.artifactComparatorOf(filter, log);
 
-            artifactVersionCheckingService.checkVersionMismatches(
+            pluginDependencyVersionCheckingService.checkVersionMismatches(
                     mavenProject,
                     artifactFinder,
                     artifactComparator,

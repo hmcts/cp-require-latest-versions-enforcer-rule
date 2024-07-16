@@ -5,6 +5,13 @@ on [Keep a CHANGELOG](http://keepachangelog.com/). This project adheres to
 
 ## [Unreleased]
 
+## [17.0.0] - 2024-07-16
+### Added
+- Add enforcer rules to verify core domain and service parent pom on latest release version
+
+### Changed
+- Rename RequireLatestVersionsRule to RequireLatestMojInterfaceRule
+
 ## [11.0.0-M1] - 2021-05-20
 ### Changed
 - Updated to Java 11
