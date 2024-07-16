@@ -50,18 +50,18 @@ class RequireLatestServiceParentVersionRuleTest {
         private EnforcerRuleHelper helper;
 
         @BeforeEach
-        void setUp() throws Exception {
+        void setUp() {
             mavenProject = new MavenProject();
             log = mock(Log.class);
             artifactFinder = mock(ArtifactFinder.class);
             helper = mock(EnforcerRuleHelper.class);
-            when(helper.evaluate("${project}")).thenReturn(mavenProject);
-            when(helper.getLog()).thenReturn(log);
-            when(artifactFinderFactory.artifactFinderFrom(helper)).thenReturn(artifactFinder);
         }
 
         @Test
         void shouldExecuteServiceCheckingVersionMismatches() throws Exception {
+            when(helper.evaluate("${project}")).thenReturn(mavenProject);
+            when(helper.getLog()).thenReturn(log);
+            when(artifactFinderFactory.artifactFinderFrom(helper)).thenReturn(artifactFinder);
             requireLatestServiceParentVersionRule.execute(helper);
 
             verify(dependencyVersionCheckingService).checkServiceParentPomVersionMismatches(mavenProject, artifactFinder, log);
@@ -69,6 +69,9 @@ class RequireLatestServiceParentVersionRuleTest {
 
         @Test
         void shouldConvertRuleExceptionAndRethrow() throws Exception {
+            when(helper.evaluate("${project}")).thenReturn(mavenProject);
+            when(helper.getLog()).thenReturn(log);
+            when(artifactFinderFactory.artifactFinderFrom(helper)).thenReturn(artifactFinder);
             doThrow(new RuleException("error", List.of())).when(dependencyVersionCheckingService).checkServiceParentPomVersionMismatches(mavenProject, artifactFinder, log);
 
             final EnforcerRuleException e = assertThrows(EnforcerRuleException.class, () -> requireLatestServiceParentVersionRule.execute(helper));
@@ -78,6 +81,9 @@ class RequireLatestServiceParentVersionRuleTest {
 
         @Test
         void shouldConvertExceptionAndRethrow() throws Exception {
+            when(helper.evaluate("${project}")).thenReturn(mavenProject);
+            when(helper.getLog()).thenReturn(log);
+            when(artifactFinderFactory.artifactFinderFrom(helper)).thenReturn(artifactFinder);
             doThrow(new RuntimeException("error")).when(dependencyVersionCheckingService).checkServiceParentPomVersionMismatches(mavenProject, artifactFinder, log);
 
             final EnforcerRuleException e = assertThrows(EnforcerRuleException.class, () -> requireLatestServiceParentVersionRule.execute(helper));
