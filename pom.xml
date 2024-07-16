@@ -22,7 +22,7 @@
 
         <common-bom.version>17.5.2</common-bom.version>
         <enforcer-api.version>3.0.0-M3</enforcer-api.version>
-        <maven.version>3.6.3</maven.version>
+        <maven.version>3.8.1</maven.version>
         <zipdiff.version>1.0</zipdiff.version>
     </properties>
 
