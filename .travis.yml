@@ -1,6 +1,6 @@
-dist: trusty
-sudo: required
+dist: xenial
 language: java
+os: linux
 jdk:
   - openjdk17
 git:
