@@ -30,12 +30,12 @@ Add the plugin to the build plugins section of any project which is using _raml-
             <id>enforce</id>
             <configuration>
                 <rules>
-                    <RequireLatestRamlVersionsRule implementation="uk.gov.justice.maven.rules.RequireLatestRamlVersionsRule">
+                    <RequireLatestRamlVersionsRule implementation="uk.gov.justice.maven.rules.RequireLatestMojInterfaceRule">
                         <filter>^raml/json/schema/?|.*raml$</filter>                                        
                     </RequireLatestRamlVersionsRule>
                     <RequireLatestDependencyVersionRule implementation="uk.gov.justice.maven.rules.RequireLatestDependencyVersionRule">
-                        <artifacts>
-                            <artifact>common-core-domain</artifact>
+                        <artifactIds>
+                            <artifactId>common-core-domain</artifactId>
                         </artifacts>                   
                     </RequireLatestDependencyVersionRule>
                     <RequireLatestServiceParentVersionRule implementation="uk.gov.justice.maven.rules.RequireLatestServiceParentVersionRule"/>

@@ -16,7 +16,7 @@ public class RequireLatestDependencyVersionRule implements EnforcerRule {
 
     private final DependencyVersionCheckingService dependencyVersionCheckingService;
     private final ArtifactFinderFactory artifactFinderFactory;
-    private List<String> artifacts;
+    private List<String> artifactIds;
 
     public RequireLatestDependencyVersionRule() {
         this(new DependencyVersionCheckingService(new VersionValidator()), new ArtifactFinderFactory());
@@ -35,7 +35,7 @@ public class RequireLatestDependencyVersionRule implements EnforcerRule {
             final Log log = helper.getLog();
             final ArtifactFinder artifactFinder = artifactFinderFactory.artifactFinderFrom(helper);
 
-            dependencyVersionCheckingService.checkDependenciesVersionMismatches(mavenProject,artifactFinder, artifacts,log);
+            dependencyVersionCheckingService.checkDependenciesVersionMismatches(mavenProject,artifactFinder, artifactIds,log);
 
         } catch (final RuleException e) {
             throw new EnforcerRuleException(format("%s, %s", e.getMessage(), e.getError()));
@@ -44,8 +44,8 @@ public class RequireLatestDependencyVersionRule implements EnforcerRule {
         }
     }
 
-    public void setArtifacts(final List<String> artifacts) {
-        this.artifacts = artifacts;
+    public void setArtifactIds(final List<String> artifactIds) {
+        this.artifactIds = artifactIds;
     }
 
     @Override

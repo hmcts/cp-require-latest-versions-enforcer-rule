@@ -19,12 +19,12 @@ public class DependencyVersionCheckingService {
 
     public void checkDependenciesVersionMismatches(final MavenProject mavenProject,
                                                    final ArtifactFinder artifactFinder,
-                                                   final List<String> artifactsToVerify,
+                                                   final List<String> artifactsIdsToVerify,
                                                    final Log log) {
         final List<Error> errors = new ArrayList<>();
 
         mavenProject.getDependencies().stream()
-                .filter(dependency -> artifactsToVerify.contains(dependency.getArtifactId()))
+                .filter(dependency -> artifactsIdsToVerify.contains(dependency.getArtifactId()))
                 .forEach(dependencyToVerify -> compareWithLatestReleasedVersionAndBuildError(dependencyToVerify, artifactFinder, log)
                                 .ifPresent(errors::add));
 

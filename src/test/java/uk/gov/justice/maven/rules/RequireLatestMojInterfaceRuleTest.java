@@ -19,7 +19,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-public class RequireLatestRamlVersionsRuleTest {
+public class RequireLatestMojInterfaceRuleTest {
 
     private static final ArtifactResolver NOT_USED_ARTIFACT_RESOLVER = null;
     private static final ArtifactRepository NOT_USED_LOCAL_REPOSITORY = null;
@@ -40,7 +40,7 @@ public class RequireLatestRamlVersionsRuleTest {
     private ArtifactComparatorFactory artifactComparatorFactory;
 
     @InjectMocks
-    private RequireLatestRamlVersionsRule requireLatestRamlVersionsRule;
+    private RequireLatestMojInterfaceRule requireLatestMojInterfaceRule;
 
     @Test
     public void shouldExecuteServiceCheckingVersionMismatches() throws Exception {
@@ -57,9 +57,9 @@ public class RequireLatestRamlVersionsRuleTest {
         when(artifactFinderFactory.artifactFinderFrom(helper)).thenReturn(artifactFinder);
         when(artifactComparatorFactory.artifactComparatorOf(filter, log)).thenReturn(artifactComparator);
 
-        requireLatestRamlVersionsRule.setFilter(filter);
+        requireLatestMojInterfaceRule.setFilter(filter);
 
-        requireLatestRamlVersionsRule.execute(helper);
+        requireLatestMojInterfaceRule.execute(helper);
 
         verify(pluginDependencyVersionCheckingService).checkVersionMismatches(mavenProject, artifactFinder, artifactComparator, log);
     }

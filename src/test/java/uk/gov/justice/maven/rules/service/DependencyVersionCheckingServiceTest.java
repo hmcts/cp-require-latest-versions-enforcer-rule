@@ -46,7 +46,7 @@ class DependencyVersionCheckingServiceTest {
 
         @Test
         void shouldThrowErrorWhenGivenArtifactVersionIsNotLatestReleasedVersion() {
-            final List<String> artifactsToVerify = List.of("framework-core", "common-core-domain");
+            final List<String> artifactIdsToVerify = List.of("framework-core", "common-core-domain");
             final Artifact latestReleaseFrameworkArtifact = mock(Artifact.class);
             final Artifact latestReleaseCommonCoreDomainArtifact = mock(Artifact.class);
             when(artifactFinder.latestArtifactOf(frameworkCoreDependency)).thenReturn(of(latestReleaseFrameworkArtifact));
@@ -54,7 +54,7 @@ class DependencyVersionCheckingServiceTest {
             when(latestReleaseFrameworkArtifact.getVersion()).thenReturn("1.0.0");
             when(latestReleaseCommonCoreDomainArtifact.getVersion()).thenReturn("1.0.1");
 
-            final RuleException e = assertThrows(RuleException.class, () -> dependencyVersionCheckingService.checkDependenciesVersionMismatches(mavenProject, artifactFinder, artifactsToVerify, log));
+            final RuleException e = assertThrows(RuleException.class, () -> dependencyVersionCheckingService.checkDependenciesVersionMismatches(mavenProject, artifactFinder, artifactIdsToVerify, log));
 
             assertThat(e.getMessage(), is("Rule has failed as found higher released versions of dependencies:\n"));
             assertThat(e.getError().size(), is(2));
@@ -64,12 +64,12 @@ class DependencyVersionCheckingServiceTest {
 
         @Test
         void shouldHandleMultipleArtifactsAndVerifyForLatestReleaseVersion() {
-            final List<String> artifactsToVerify = List.of("common-core-domain");
+            final List<String> artifactIdsToVerify = List.of("common-core-domain");
             final Artifact latestReleasedArtifact = mock(Artifact.class);
             when(artifactFinder.latestArtifactOf(commonCoreDomainDependency)).thenReturn(of(latestReleasedArtifact));
             when(latestReleasedArtifact.getVersion()).thenReturn("1.0.0");
 
-            final RuleException e = assertThrows(RuleException.class, () -> dependencyVersionCheckingService.checkDependenciesVersionMismatches(mavenProject, artifactFinder, artifactsToVerify, log));
+            final RuleException e = assertThrows(RuleException.class, () -> dependencyVersionCheckingService.checkDependenciesVersionMismatches(mavenProject, artifactFinder, artifactIdsToVerify, log));
 
             assertThat(e.getMessage(), is("Rule has failed as found higher released versions of dependencies:\n"));
             assertThat(e.getError().size(), is(1));
@@ -78,12 +78,12 @@ class DependencyVersionCheckingServiceTest {
 
         @Test
         void shouldNotThrowErrorWhenGivenArtifactVersionIsLatestReleasedVersion() {
-            final List<String> artifactsToVerify = List.of("common-core-domain");
+            final List<String> artifactIdsToVerify = List.of("common-core-domain");
             final Artifact latestReleasedArtifact = mock(Artifact.class);
             when(artifactFinder.latestArtifactOf(any())).thenReturn(of(latestReleasedArtifact));
             when(latestReleasedArtifact.getVersion()).thenReturn("0.9.0");
 
-            dependencyVersionCheckingService.checkDependenciesVersionMismatches(mavenProject, artifactFinder, artifactsToVerify, log);
+            dependencyVersionCheckingService.checkDependenciesVersionMismatches(mavenProject, artifactFinder, artifactIdsToVerify, log);
 
             verify(artifactFinder).latestArtifactOf(commonCoreDomainDependency);
         }

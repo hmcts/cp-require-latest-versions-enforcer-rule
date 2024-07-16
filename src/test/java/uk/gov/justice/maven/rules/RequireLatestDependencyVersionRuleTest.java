@@ -41,7 +41,7 @@ class RequireLatestDependencyVersionRuleTest {
     @BeforeEach
     void setUp() {
         requireLatestDependencyVersionRule = new RequireLatestDependencyVersionRule(dependencyVersionCheckingService, artifactFinderFactory);
-        requireLatestDependencyVersionRule.setArtifacts(artifacts);
+        requireLatestDependencyVersionRule.setArtifactIds(artifacts);
     }
 
     @Nested

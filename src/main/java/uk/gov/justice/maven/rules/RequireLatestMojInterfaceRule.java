@@ -12,7 +12,7 @@ import uk.gov.justice.maven.rules.service.*;
 
 import static java.lang.String.format;
 
-public class RequireLatestRamlVersionsRule implements EnforcerRule {
+public class RequireLatestMojInterfaceRule implements EnforcerRule {
 
     private PluginDependencyVersionCheckingService pluginDependencyVersionCheckingService = new PluginDependencyVersionCheckingService(new CheckablePlugins(), new VersionValidator());
     private ArtifactFinderFactory artifactFinderFactory = new ArtifactFinderFactory();
