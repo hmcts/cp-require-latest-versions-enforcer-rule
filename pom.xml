@@ -20,7 +20,7 @@
     <properties>
         <cpp.repo.name>require-latest-versions-enforcer-rule</cpp.repo.name>
 
-        <common-bom.version>17.2.1</common-bom.version>
+        <common-bom.version>17.5.2</common-bom.version>
         <enforcer-api.version>3.0.0-M3</enforcer-api.version>
         <maven.version>3.6.3</maven.version>
         <zipdiff.version>1.0</zipdiff.version>
@@ -118,11 +118,9 @@
             <scope>test</scope>
         </dependency>
 
-        <!-- This dependency will be moved to maven-common-bom in next PR once new parent pom is released -->
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter-engine</artifactId>
-            <version>5.9.3</version>
             <scope>test</scope>
         </dependency>
 
