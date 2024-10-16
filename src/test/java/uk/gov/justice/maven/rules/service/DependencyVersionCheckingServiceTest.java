@@ -125,13 +125,13 @@ class DependencyVersionCheckingServiceTest {
         }
 
         @Test
-        void shouldNotThrowErrorWhenServiceParentVersionIsLatestReleasedVersion() {
+        void shouldNotThrowErrorWhenServiceParentMajorMinorVersionIsLatestReleasedMajorMinorVersion() {
             final MavenProject mavenProject = new MavenProject();
             final Artifact serviceParentArtifact = new DefaultArtifact("groupId", "service-parent-pom", "1.0.0", "compile", "pom", "", null);
             mavenProject.setParentArtifact(serviceParentArtifact);
             final Artifact latestReleaseServiceParentArtifact = mock(Artifact.class);
             when(artifactFinder.latestArtifactOf(any())).thenReturn(of(latestReleaseServiceParentArtifact));
-            when(latestReleaseServiceParentArtifact.getVersion()).thenReturn("1.0.0");
+            when(latestReleaseServiceParentArtifact.getVersion()).thenReturn("1.0.100");
 
             dependencyVersionCheckingService.checkServiceParentPomVersionMismatches(mavenProject, artifactFinder, log);
 

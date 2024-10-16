@@ -5,6 +5,10 @@ on [Keep a CHANGELOG](http://keepachangelog.com/). This project adheres to
 
 ## [Unreleased]
 
+## [17.0.1] - 2024-10-18
+### Changed
+- Latest service parent pom enforcer rule should ignore patch version while verifying current version with latest available release version
+
 ## [17.0.0] - 2024-07-16
 ### Added
 - Add enforcer rules to verify core domain and service parent pom on latest release version
