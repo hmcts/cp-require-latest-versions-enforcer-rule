@@ -23,4 +23,20 @@ public class VersionValidator {
             return VERSION_COMPARATOR.compare(latestReleasedVersion, currentVersion) > 0;
         };
     }
+
+    Function<Artifact, Boolean> isLastReleaseMajorMinorVersionGreaterThanMajorMinorVersionOf(final Dependency dependency) {
+
+        return (latestReleasedArtifact) -> {
+
+            final String latestReleasedVersion = latestReleasedArtifact.getVersion();
+            final String currentVersion = dependency.getVersion();
+
+            return VERSION_COMPARATOR.compare(getMajorMinorVersion(latestReleasedVersion), getMajorMinorVersion(currentVersion)) > 0;
+        };
+    }
+
+    private String getMajorMinorVersion(String version) {
+        DefaultArtifactVersion artifactVersion = new DefaultArtifactVersion(version);
+        return artifactVersion.getMajorVersion() + "." + artifactVersion.getMinorVersion();
+    }
 }

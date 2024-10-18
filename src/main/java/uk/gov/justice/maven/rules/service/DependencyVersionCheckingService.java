@@ -41,7 +41,7 @@ public class DependencyVersionCheckingService {
 
         Optional.ofNullable(mavenProject.getParentArtifact())
                 .filter(pa -> pa.getArtifactId().equals("service-parent-pom"))
-                .flatMap(pa -> compareWithLatestReleasedVersionAndBuildError(toDependency(pa), artifactFinder, log))
+                .flatMap(pa -> compareWithLatestMajorMinorReleasedVersionAndBuildError(toDependency(pa), artifactFinder, log))
                 .ifPresent(errors::add);
 
         if (!errors.isEmpty()) {
@@ -67,6 +67,16 @@ public class DependencyVersionCheckingService {
 
         return artifactFinder.latestArtifactOf(dependencyToVerify)
                 .filter(versionValidator.isLastReleaseVersionGreaterThanVersionOf(dependencyToVerify)::apply)
+                .map(lastReleasedArtifact -> new Error(dependencyToVerify, lastReleasedArtifact.getVersion()));
+    }
+
+    private Optional<Error> compareWithLatestMajorMinorReleasedVersionAndBuildError(final Dependency dependencyToVerify,
+                                                                          final ArtifactFinder artifactFinder,
+                                                                          final Log log) {
+        log.info("verifying " + dependencyToVerify.toString());
+
+        return artifactFinder.latestArtifactOf(dependencyToVerify)
+                .filter(versionValidator.isLastReleaseMajorMinorVersionGreaterThanMajorMinorVersionOf(dependencyToVerify)::apply)
                 .map(lastReleasedArtifact -> new Error(dependencyToVerify, lastReleasedArtifact.getVersion()));
     }
 }
