@@ -1,6 +1,6 @@
 # Require Latest Versions
 
-[![Build Status](https://travis-ci.org/CJSCommonPlatform/require-latest-versions-enforcer-rule.svg?branch=master)](https://travis-ci.org/CJSCommonPlatform/require-latest-versions-enforcer-rule) [![Coverage Status](https://coveralls.io/repos/github/CJSCommonPlatform/require-latest-versions-enforcer-rule/badge.svg?branch=master)](https://coveralls.io/github/CJSCommonPlatform/require-latest-versions-enforcer-rule?branch=master)
+[![Coverage Status](https://coveralls.io/repos/github/hmcts/cp-require-latest-versions-enforcer-rule/badge.svg?branch=main)](https://coveralls.io/github/hmcts/cp-require-latest-versions-enforcer-rule?branch=main)
 
 A Maven Enforcer rule for ensuring that any project using the _raml-maven-plugin_ depending on the
 latest released version of any RAML dependencies. This is done by comparing version numbers and
