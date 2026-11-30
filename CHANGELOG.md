@@ -5,6 +5,13 @@ on [Keep a CHANGELOG](http://keepachangelog.com/). This project adheres to
 
 ## [Unreleased]
 
+## [25.104.1] - 2026-12-01
+### Fixed
+- The release build failed resolving the coveralls plugin, so 25.104.0 was tagged but never published. The parent
+  `maven-parent-pom` 25.104.2 gave the plugin `jakarta.xml.bind-api` 2.3.1, a version that only exists for the old
+  `javax.xml.bind:jaxb-api`. The parent is now `maven-parent-pom` 25.104.3, which gives it 2.3.3. 25.104.1 is the
+  first published Java 25 release and contains everything listed under 25.104.0
+
 ## [25.104.0] - 2026-11-30
 ### Changed
 - First release on the Java 25 line, with the same rules as 17.0.2: the parent `maven-parent-pom` and
