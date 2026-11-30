@@ -4,6 +4,11 @@ on [Keep a CHANGELOG](http://keepachangelog.com/). This project adheres to
 [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
+### Security
+- Compile against the Maven 3.9.16 APIs instead of 3.6.3, as `provided` dependencies along with `enforcer-api`, so
+  the vulnerable `maven-core` and `maven-compat` 3.6.3
+  ([CVE-2021-26291](https://www.cve.org/CVERecord?id=CVE-2021-26291)) are no longer carried onto the enforcer
+  plugin's classpath. At runtime the rule uses the APIs of the Maven running the build
 
 ## [17.0.2] - 2026-11-30
 ### Fixed

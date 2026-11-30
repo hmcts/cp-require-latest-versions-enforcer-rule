@@ -21,8 +21,11 @@
         <cpp.repo.name>require-latest-versions-enforcer-rule</cpp.repo.name>
 
         <common-bom.version>17.5.2</common-bom.version>
+        <!-- the maven-enforcer-plugin version the Java 17 parent poms use, which supplies this API at runtime -->
         <enforcer-api.version>3.0.0-M3</enforcer-api.version>
-        <maven.version>3.6.3</maven.version>
+        <!-- Maven supplies these APIs at runtime (3.3.9 to 3.9.x on the Java 17 build agents). Only APIs that exist in
+             all of those are used. Not called maven.version, which is Maven's own property for the running version -->
+        <maven-api.version>3.9.16</maven-api.version>
         <zipdiff.version>1.0</zipdiff.version>
     </properties>
 
@@ -49,22 +52,28 @@
             <dependency>
                 <groupId>org.apache.maven</groupId>
                 <artifactId>maven-core</artifactId>
-                <version>${maven.version}</version>
+                <version>${maven-api.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.apache.maven</groupId>
                 <artifactId>maven-artifact</artifactId>
-                <version>${maven.version}</version>
+                <version>${maven-api.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.apache.maven</groupId>
                 <artifactId>maven-compat</artifactId>
-                <version>${maven.version}</version>
+                <version>${maven-api.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.apache.maven</groupId>
                 <artifactId>maven-plugin-api</artifactId>
-                <version>${maven.version}</version>
+                <version>${maven-api.version}</version>
+            </dependency>
+            <!-- maven-common-bom manages an old maven-model; keep it with the other Maven APIs -->
+            <dependency>
+                <groupId>org.apache.maven</groupId>
+                <artifactId>maven-model</artifactId>
+                <version>${maven-api.version}</version>
             </dependency>
             <dependency>
                 <groupId>net.diibadaaba.zipdiff</groupId>
@@ -75,25 +84,31 @@
     </dependencyManagement>
 
     <dependencies>
+        <!-- provided: Maven and the enforcer plugin supply these at runtime -->
         <dependency>
             <groupId>org.apache.maven.enforcer</groupId>
             <artifactId>enforcer-api</artifactId>
+            <scope>provided</scope>
         </dependency>
         <dependency>
             <groupId>org.apache.maven</groupId>
             <artifactId>maven-core</artifactId>
+            <scope>provided</scope>
         </dependency>
         <dependency>
             <groupId>org.apache.maven</groupId>
             <artifactId>maven-artifact</artifactId>
+            <scope>provided</scope>
         </dependency>
         <dependency>
             <groupId>org.apache.maven</groupId>
             <artifactId>maven-compat</artifactId>
+            <scope>provided</scope>
         </dependency>
         <dependency>
             <groupId>org.apache.maven</groupId>
             <artifactId>maven-plugin-api</artifactId>
+            <scope>provided</scope>
         </dependency>
 
         <dependency>
