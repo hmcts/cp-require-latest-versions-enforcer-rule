@@ -3,6 +3,7 @@ package uk.gov.justice.maven.rules.service;
 import net.diibadaaba.zipdiff.Differences;
 import org.apache.maven.artifact.Artifact;
 import org.apache.maven.artifact.DefaultArtifact;
+import org.apache.maven.artifact.handler.DefaultArtifactHandler;
 import org.apache.maven.model.Dependency;
 import org.apache.maven.model.Plugin;
 import org.apache.maven.plugin.logging.Log;
@@ -26,6 +27,10 @@ import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 public class PluginDependencyVersionCheckingServiceTest {
+
+    private static final String RAML = "raml";
+    private static final String UP_TO_DATE_VERSION = "3.2.1";
+    private static final String NOT_USED = "not_used";
 
     @Mock
     private ArtifactFinder artifactFinder;
@@ -78,9 +83,33 @@ public class PluginDependencyVersionCheckingServiceTest {
     @Test
     public void shouldPassWhenRamlMavenPluginHasDependenciesWithoutClassifier() throws Exception {
 
-        ramlPlugin().addDependency(dependencyWithVersion("1.1"));
+        checkableRamlPluginWith(dependencyWithVersion("1.1"));
 
-        when(mavenProject.getBuildPlugins()).thenReturn(singletonList(ramlPlugin()));
+        pluginDependencyVersionCheckingService.checkVersionMismatches(mavenProject, artifactFinder, artifactComparator, log);
+
+        verifyNoInteractions(artifactFinder);
+    }
+
+    @Test
+    public void shouldPassWhenRamlMavenPluginHasDependenciesWithAClassifierOtherThanRaml() throws Exception {
+
+        final Dependency dependency = dependencyWithVersion("1.1");
+        dependency.setClassifier("sources");
+        checkableRamlPluginWith(dependency);
+
+        pluginDependencyVersionCheckingService.checkVersionMismatches(mavenProject, artifactFinder, artifactComparator, log);
+
+        verifyNoInteractions(artifactFinder);
+    }
+
+    @Test
+    public void shouldPassWhenRamlMavenPluginHasRamlDependenciesWithoutAVersion() throws Exception {
+
+        final Dependency dependency = new Dependency();
+        dependency.setGroupId("xyz");
+        dependency.setArtifactId("a");
+        dependency.setClassifier(RAML);
+        checkableRamlPluginWith(dependency);
 
         pluginDependencyVersionCheckingService.checkVersionMismatches(mavenProject, artifactFinder, artifactComparator, log);
 
@@ -90,25 +119,27 @@ public class PluginDependencyVersionCheckingServiceTest {
     @Test
     public void shouldPassWhenRamlMavenPluginHasRamlDependenciesWithVersionsUpToDate() throws Exception {
 
-        final Dependency dependency = dependencyWithVersion("3.2.1");
-        dependency.setClassifier("raml");
-        ramlPlugin().addDependency(dependency);
-
-        when(mavenProject.getBuildPlugins()).thenReturn(singletonList(ramlPlugin()));
+        final Dependency dependency = dependencyWithVersion(UP_TO_DATE_VERSION);
+        dependency.setClassifier(RAML);
+        checkableRamlPluginWith(dependency);
+        when(artifactFinder.latestArtifactOf(dependency)).thenReturn(artifactOf(UP_TO_DATE_VERSION));
 
         pluginDependencyVersionCheckingService.checkVersionMismatches(mavenProject, artifactFinder, artifactComparator, log);
+
+        verifyNoInteractions(artifactComparator);
     }
 
     @Test
     public void shouldPassWhenLastVersionNotFound() throws Exception {
 
-        final Dependency dependency = dependencyWithVersion("3.2.1");
-        dependency.setClassifier("raml");
-        ramlPlugin().addDependency(dependency);
-
-        when(mavenProject.getBuildPlugins()).thenReturn(singletonList(ramlPlugin()));
+        final Dependency dependency = dependencyWithVersion(UP_TO_DATE_VERSION);
+        dependency.setClassifier(RAML);
+        checkableRamlPluginWith(dependency);
+        when(artifactFinder.latestArtifactOf(dependency)).thenReturn(Optional.empty());
 
         pluginDependencyVersionCheckingService.checkVersionMismatches(mavenProject, artifactFinder, artifactComparator, log);
+
+        verifyNoInteractions(artifactComparator);
     }
 
     @Test
@@ -119,7 +150,7 @@ public class PluginDependencyVersionCheckingServiceTest {
         final String latestVersion = "2.0.188";
 
         final Dependency dependency = dependencyWithVersion(version);
-        dependency.setClassifier("raml");
+        dependency.setClassifier(RAML);
         ramlPlugin.addDependency(dependency);
 
         when(mavenProject.getBuildPlugins()).thenReturn(singletonList(ramlPlugin));
@@ -136,20 +167,27 @@ public class PluginDependencyVersionCheckingServiceTest {
     public void shouldPassWhenRamlMavenPluginHasRamlDependenciesWithVersionsNotUpToDateButButAreSnapshots() throws Exception {
 
         final Dependency dependency = dependencyWithVersion("2.0.187-SNAPSHOT");
-        dependency.setClassifier("raml");
-        ramlPlugin().addDependency(dependency);
-
-        when(mavenProject.getBuildPlugins()).thenReturn(singletonList(ramlPlugin()));
+        dependency.setClassifier(RAML);
+        checkableRamlPluginWith(dependency);
 
         pluginDependencyVersionCheckingService.checkVersionMismatches(mavenProject, artifactFinder, artifactComparator, log);
+
+        verifyNoInteractions(artifactFinder);
+    }
+
+    private void checkableRamlPluginWith(final Dependency dependency) {
+        final Plugin ramlPlugin = ramlPlugin();
+        ramlPlugin.addDependency(dependency);
+        when(mavenProject.getBuildPlugins()).thenReturn(singletonList(ramlPlugin));
+        when(checkablePlugins.isCheckablePlugin(ramlPlugin)).thenReturn(true);
     }
 
     private Optional<Artifact> artifactOf(final String version) {
-        return Optional.of(new DefaultArtifact("a", "a", version, "a", "a", "a", null));
+        return Optional.of(new DefaultArtifact(NOT_USED, NOT_USED, version, NOT_USED, NOT_USED, NOT_USED, new DefaultArtifactHandler(NOT_USED)));
     }
 
     private Optional<Artifact> artifactOf(final String version, final File file) {
-        final DefaultArtifact artifact = new DefaultArtifact("not_used", "not_used", version, "not_used", "not_used", "not_used", null);
+        final DefaultArtifact artifact = new DefaultArtifact(NOT_USED, NOT_USED, version, NOT_USED, NOT_USED, NOT_USED, new DefaultArtifactHandler(NOT_USED));
         artifact.setFile(file);
         return Optional.of(artifact);
     }

@@ -30,29 +30,31 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 public class ArtifactFinderFactoryTest {
 
-    @Mock
-    private EnforcerRuleHelper helper;
+    private static final String NOT_USED = "NOT_USED";
 
     @Mock
-    private ArtifactResolver resolver;
+    private EnforcerRuleHelper enforcerRuleHelper;
+
+    @Mock
+    private ArtifactResolver artifactResolver;
 
     @Mock
     private ArtifactMetadataSource artifactMetadataSource;
 
-    private ArtifactFinderFactory factory = new ArtifactFinderFactory();
+    private final ArtifactFinderFactory artifactFinderFactory = new ArtifactFinderFactory();
 
     @Test
     public void shouldProduceArtifactFinderThatReadsReleasedVersionsUsingTheArtifactMetadataSourceAndRepositories() throws Exception {
         final ArtifactRepository localRepository = new MavenArtifactRepository();
         final List<ArtifactRepository> remoteRepositories = asList(new MavenArtifactRepository());
 
-        when(helper.evaluate("${localRepository}")).thenReturn(localRepository);
-        when(helper.evaluate("${project.remoteArtifactRepositories}")).thenReturn(remoteRepositories);
-        when(helper.getComponent(ArtifactResolver.class)).thenReturn(resolver);
-        when(helper.getComponent(ArtifactMetadataSource.class)).thenReturn(artifactMetadataSource);
+        when(enforcerRuleHelper.evaluate("${localRepository}")).thenReturn(localRepository);
+        when(enforcerRuleHelper.evaluate("${project.remoteArtifactRepositories}")).thenReturn(remoteRepositories);
+        when(enforcerRuleHelper.getComponent(ArtifactResolver.class)).thenReturn(artifactResolver);
+        when(enforcerRuleHelper.getComponent(ArtifactMetadataSource.class)).thenReturn(artifactMetadataSource);
         when(artifactMetadataSource.retrieveAvailableVersions(any(Artifact.class), eq(localRepository), eq(remoteRepositories))).thenReturn(emptyList());
 
-        final ArtifactFinder artifactFinder = factory.artifactFinderFrom(helper);
+        final ArtifactFinder artifactFinder = artifactFinderFactory.artifactFinderFrom(enforcerRuleHelper);
         artifactFinder.latestArtifactOf(dummyDependency());
 
         verify(artifactMetadataSource).retrieveAvailableVersions(any(Artifact.class), eq(localRepository), eq(remoteRepositories));
@@ -63,37 +65,37 @@ public class ArtifactFinderFactoryTest {
         final ArtifactRepository localRepository = new MavenArtifactRepository();
         final List<ArtifactRepository> remoteRepositories = asList(new MavenArtifactRepository());
 
-        when(helper.evaluate("${localRepository}")).thenReturn(localRepository);
-        when(helper.evaluate("${project.remoteArtifactRepositories}")).thenReturn(remoteRepositories);
-        when(helper.getComponent(ArtifactResolver.class)).thenReturn(resolver);
-        when(helper.getComponent(ArtifactMetadataSource.class)).thenReturn(artifactMetadataSource);
-        when(resolver.resolve(any(ArtifactResolutionRequest.class))).thenReturn(new ArtifactResolutionResult());
+        when(enforcerRuleHelper.evaluate("${localRepository}")).thenReturn(localRepository);
+        when(enforcerRuleHelper.evaluate("${project.remoteArtifactRepositories}")).thenReturn(remoteRepositories);
+        when(enforcerRuleHelper.getComponent(ArtifactResolver.class)).thenReturn(artifactResolver);
+        when(enforcerRuleHelper.getComponent(ArtifactMetadataSource.class)).thenReturn(artifactMetadataSource);
+        when(artifactResolver.resolve(any(ArtifactResolutionRequest.class))).thenReturn(new ArtifactResolutionResult());
 
 
-        final ArtifactFinder artifactFinder = factory.artifactFinderFrom(helper);
+        final ArtifactFinder artifactFinder = artifactFinderFactory.artifactFinderFrom(enforcerRuleHelper);
         assertThat(artifactFinder, instanceOf(MavenArtifactFinder.class));
 
         artifactFinder.artifactOf(dummyDependency());
 
-        verifyDependencyResolvedUsing(resolver, localRepository, remoteRepositories);
+        verifyDependencyResolvedUsing(artifactResolver, localRepository, remoteRepositories);
 
 
     }
 
     private void verifyDependencyResolvedUsing(final ArtifactResolver artifactResolver, final ArtifactRepository localRepository, final List<ArtifactRepository> remoteRepositories) {
-        ArgumentCaptor<ArtifactResolutionRequest> resolutionRequestCaptor = ArgumentCaptor.forClass(ArtifactResolutionRequest.class);
-        verify(artifactResolver).resolve(resolutionRequestCaptor.capture());
-        final ArtifactResolutionRequest resolutionRequest = resolutionRequestCaptor.getValue();
+        final ArgumentCaptor<ArtifactResolutionRequest> artifactResolutionRequestCaptor = ArgumentCaptor.forClass(ArtifactResolutionRequest.class);
+        verify(artifactResolver).resolve(artifactResolutionRequestCaptor.capture());
+        final ArtifactResolutionRequest artifactResolutionRequest = artifactResolutionRequestCaptor.getValue();
 
-        assertThat(resolutionRequest.getLocalRepository(), is(localRepository));
-        assertThat(resolutionRequest.getRemoteRepositories(), is(remoteRepositories));
+        assertThat(artifactResolutionRequest.getLocalRepository(), is(localRepository));
+        assertThat(artifactResolutionRequest.getRemoteRepositories(), is(remoteRepositories));
     }
 
     private Dependency dummyDependency() {
         final Dependency dependency = new Dependency();
-        dependency.setArtifactId("NOT_USED");
-        dependency.setGroupId("NOT_USED");
-        dependency.setVersion("NOT_USED");
+        dependency.setArtifactId(NOT_USED);
+        dependency.setGroupId(NOT_USED);
+        dependency.setVersion(NOT_USED);
         return dependency;
     }
 }

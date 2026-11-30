@@ -2,6 +2,7 @@ package uk.gov.justice.maven.rules.service;
 
 import org.apache.maven.artifact.Artifact;
 import org.apache.maven.artifact.DefaultArtifact;
+import org.apache.maven.artifact.handler.DefaultArtifactHandler;
 import org.apache.maven.artifact.metadata.ArtifactMetadataRetrievalException;
 import org.apache.maven.artifact.metadata.ArtifactMetadataSource;
 import org.apache.maven.artifact.repository.ArtifactRepository;
@@ -72,11 +73,11 @@ public class MavenArtifactFinderTest {
 
         artifactFinder.latestArtifactOf(dependencyWithVersion(JAVA_17_VERSION_IN_USE));
 
-        final ArtifactResolutionRequest resolutionRequest = capturedResolutionRequest();
-        assertThat(resolutionRequest.getLocalRepository(), is(localRepository));
-        assertThat(resolutionRequest.getRemoteRepositories(), is(remoteRepositories));
+        final ArtifactResolutionRequest artifactResolutionRequest = capturedArtifactResolutionRequest();
+        assertThat(artifactResolutionRequest.getLocalRepository(), is(localRepository));
+        assertThat(artifactResolutionRequest.getRemoteRepositories(), is(remoteRepositories));
 
-        final Artifact artifactToResolve = resolutionRequest.getArtifact();
+        final Artifact artifactToResolve = artifactResolutionRequest.getArtifact();
         assertThat(artifactToResolve.getGroupId(), is(GROUP_ID));
         assertThat(artifactToResolve.getArtifactId(), is(ARTIFACT_ID));
         assertThat(artifactToResolve.getVersion(), is(LATEST_JAVA_17_RELEASE));
@@ -93,7 +94,7 @@ public class MavenArtifactFinderTest {
 
         artifactFinder.latestArtifactOf(dependencyWithVersion("25.104.40"));
 
-        final Artifact artifactToResolve = capturedResolutionRequest().getArtifact();
+        final Artifact artifactToResolve = capturedArtifactResolutionRequest().getArtifact();
         assertThat(artifactToResolve.getVersion(), is(LATEST_JAVA_25_RELEASE));
     }
 
@@ -105,7 +106,7 @@ public class MavenArtifactFinderTest {
 
         artifactFinder.latestArtifactOf(dependencyWithVersion("17.103.5"));
 
-        final Artifact artifactToResolve = capturedResolutionRequest().getArtifact();
+        final Artifact artifactToResolve = capturedArtifactResolutionRequest().getArtifact();
         assertThat(artifactToResolve.getVersion(), is(LATEST_JAVA_17_RELEASE));
     }
 
@@ -123,13 +124,12 @@ public class MavenArtifactFinderTest {
     @Test
     public void shouldReturnResolvedArtifact() throws Exception {
 
-        final String version = LATEST_JAVA_17_RELEASE;
-        final ArtifactResolutionResult resolutionResult = new ArtifactResolutionResult();
-        final Artifact resolvedArtifact = new DefaultArtifact(GROUP_ID, ARTIFACT_ID, version, SCOPE, TYPE, CLASSIFIER, null);
-        resolutionResult.setArtifacts(singleton(resolvedArtifact));
+        final ArtifactResolutionResult artifactResolutionResult = new ArtifactResolutionResult();
+        final Artifact resolvedArtifact = new DefaultArtifact(GROUP_ID, ARTIFACT_ID, LATEST_JAVA_17_RELEASE, SCOPE, TYPE, CLASSIFIER, new DefaultArtifactHandler(TYPE));
+        artifactResolutionResult.setArtifacts(singleton(resolvedArtifact));
 
-        givenReleasedVersions(version);
-        when(artifactResolver.resolve(any(ArtifactResolutionRequest.class))).thenReturn(resolutionResult);
+        givenReleasedVersions(LATEST_JAVA_17_RELEASE);
+        when(artifactResolver.resolve(any(ArtifactResolutionRequest.class))).thenReturn(artifactResolutionResult);
 
         final Optional<Artifact> latestArtifact = artifactFinder.latestArtifactOf(dependencyWithVersion(JAVA_17_VERSION_IN_USE));
 
@@ -139,15 +139,15 @@ public class MavenArtifactFinderTest {
     @Test
     public void shouldFailWithTheArtifactNameIfTheReleasedVersionsCannotBeRead() throws Exception {
 
-        final ArtifactMetadataRetrievalException retrievalException = new ArtifactMetadataRetrievalException("Artifactory unavailable");
+        final ArtifactMetadataRetrievalException artifactMetadataRetrievalException = new ArtifactMetadataRetrievalException("Artifactory unavailable");
         when(artifactMetadataSource.retrieveAvailableVersions(any(Artifact.class), eq(localRepository), eq(remoteRepositories)))
-                .thenThrow(retrievalException);
+                .thenThrow(artifactMetadataRetrievalException);
 
         final Dependency dependency = dependencyWithVersion(JAVA_17_VERSION_IN_USE);
         final IllegalStateException illegalStateException = assertThrows(IllegalStateException.class, () -> artifactFinder.latestArtifactOf(dependency));
 
         assertThat(illegalStateException.getMessage(), is("Failed to read the released versions of 'uk.gov.moj.cpp.usersgroups:usersgroups-query-api'"));
-        assertThat(illegalStateException.getCause(), is(retrievalException));
+        assertThat(illegalStateException.getCause(), is(artifactMetadataRetrievalException));
     }
 
     private void givenReleasedVersions(final String... versions) throws Exception {
@@ -158,10 +158,10 @@ public class MavenArtifactFinderTest {
                 .thenReturn(artifactVersions);
     }
 
-    private ArtifactResolutionRequest capturedResolutionRequest() {
-        final ArgumentCaptor<ArtifactResolutionRequest> resolutionRequestCaptor = ArgumentCaptor.forClass(ArtifactResolutionRequest.class);
-        verify(artifactResolver).resolve(resolutionRequestCaptor.capture());
-        return resolutionRequestCaptor.getValue();
+    private ArtifactResolutionRequest capturedArtifactResolutionRequest() {
+        final ArgumentCaptor<ArtifactResolutionRequest> artifactResolutionRequestCaptor = ArgumentCaptor.forClass(ArtifactResolutionRequest.class);
+        verify(artifactResolver).resolve(artifactResolutionRequestCaptor.capture());
+        return artifactResolutionRequestCaptor.getValue();
     }
 
     private Dependency dependencyWithVersion(final String version) {

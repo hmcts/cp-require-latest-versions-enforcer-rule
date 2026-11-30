@@ -27,6 +27,9 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 class RequireLatestServiceParentVersionRuleTest {
 
+    private static final String PROJECT_EXPRESSION = "${project}";
+    private static final String ERROR_MESSAGE = "error";
+
     @Mock
     private DependencyVersionCheckingService dependencyVersionCheckingService;
 
@@ -47,55 +50,54 @@ class RequireLatestServiceParentVersionRuleTest {
         private MavenProject mavenProject;
         private Log log;
         private ArtifactFinder artifactFinder;
-        private EnforcerRuleHelper helper;
+        private EnforcerRuleHelper enforcerRuleHelper;
 
         @BeforeEach
         void setUp() {
             mavenProject = new MavenProject();
             log = mock(Log.class);
             artifactFinder = mock(ArtifactFinder.class);
-            helper = mock(EnforcerRuleHelper.class);
+            enforcerRuleHelper = mock(EnforcerRuleHelper.class);
         }
 
         @Test
         void shouldExecuteServiceCheckingVersionMismatches() throws Exception {
-            when(helper.evaluate("${project}")).thenReturn(mavenProject);
-            when(helper.getLog()).thenReturn(log);
-            when(artifactFinderFactory.artifactFinderFrom(helper)).thenReturn(artifactFinder);
-            requireLatestServiceParentVersionRule.execute(helper);
+            when(enforcerRuleHelper.evaluate(PROJECT_EXPRESSION)).thenReturn(mavenProject);
+            when(enforcerRuleHelper.getLog()).thenReturn(log);
+            when(artifactFinderFactory.artifactFinderFrom(enforcerRuleHelper)).thenReturn(artifactFinder);
+            requireLatestServiceParentVersionRule.execute(enforcerRuleHelper);
 
             verify(dependencyVersionCheckingService).checkServiceParentPomVersionMismatches(mavenProject, artifactFinder, log);
         }
 
         @Test
         void shouldConvertRuleExceptionAndRethrow() throws Exception {
-            when(helper.evaluate("${project}")).thenReturn(mavenProject);
-            when(helper.getLog()).thenReturn(log);
-            when(artifactFinderFactory.artifactFinderFrom(helper)).thenReturn(artifactFinder);
-            doThrow(new RuleException("error", List.of())).when(dependencyVersionCheckingService).checkServiceParentPomVersionMismatches(mavenProject, artifactFinder, log);
+            when(enforcerRuleHelper.evaluate(PROJECT_EXPRESSION)).thenReturn(mavenProject);
+            when(enforcerRuleHelper.getLog()).thenReturn(log);
+            when(artifactFinderFactory.artifactFinderFrom(enforcerRuleHelper)).thenReturn(artifactFinder);
+            doThrow(new RuleException(ERROR_MESSAGE, List.of())).when(dependencyVersionCheckingService).checkServiceParentPomVersionMismatches(mavenProject, artifactFinder, log);
 
-            final EnforcerRuleException e = assertThrows(EnforcerRuleException.class, () -> requireLatestServiceParentVersionRule.execute(helper));
+            final EnforcerRuleException e = assertThrows(EnforcerRuleException.class, () -> requireLatestServiceParentVersionRule.execute(enforcerRuleHelper));
 
             assertThat(e.getMessage(), is("error, []"));
         }
 
         @Test
         void shouldConvertExceptionAndRethrow() throws Exception {
-            when(helper.evaluate("${project}")).thenReturn(mavenProject);
-            when(helper.getLog()).thenReturn(log);
-            when(artifactFinderFactory.artifactFinderFrom(helper)).thenReturn(artifactFinder);
-            doThrow(new RuntimeException("error")).when(dependencyVersionCheckingService).checkServiceParentPomVersionMismatches(mavenProject, artifactFinder, log);
+            when(enforcerRuleHelper.evaluate(PROJECT_EXPRESSION)).thenReturn(mavenProject);
+            when(enforcerRuleHelper.getLog()).thenReturn(log);
+            when(artifactFinderFactory.artifactFinderFrom(enforcerRuleHelper)).thenReturn(artifactFinder);
+            doThrow(new RuntimeException(ERROR_MESSAGE)).when(dependencyVersionCheckingService).checkServiceParentPomVersionMismatches(mavenProject, artifactFinder, log);
 
-            final EnforcerRuleException e = assertThrows(EnforcerRuleException.class, () -> requireLatestServiceParentVersionRule.execute(helper));
+            final EnforcerRuleException e = assertThrows(EnforcerRuleException.class, () -> requireLatestServiceParentVersionRule.execute(enforcerRuleHelper));
 
-            assertThat(e.getMessage(), is("error"));
+            assertThat(e.getMessage(), is(ERROR_MESSAGE));
         }
     }
 
     @Test
     void hasDefaultConstructorForMavenToInitialiseRule() {
-        final RequireLatestDependencyVersionRule rule = new RequireLatestDependencyVersionRule();
-        assertNotNull(rule);
+        assertNotNull(new RequireLatestServiceParentVersionRule());
     }
 
     @Test
@@ -105,7 +107,7 @@ class RequireLatestServiceParentVersionRuleTest {
 
     @Test
     void isResultValid() {
-        assertThat(requireLatestServiceParentVersionRule.isResultValid(null), is(false));
+        assertThat(requireLatestServiceParentVersionRule.isResultValid(requireLatestServiceParentVersionRule), is(false));
     }
 
     @Test

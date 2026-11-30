@@ -5,6 +5,20 @@ on [Keep a CHANGELOG](http://keepachangelog.com/). This project adheres to
 
 ## [Unreleased]
 
+## [25.104.0] - 2026-11-30
+### Changed
+- First release on the Java 25 line, with the same rules as 17.0.2: the parent `maven-parent-pom` and
+  `maven-common-bom` move to the 25.104.x releases (25.104.2 and 25.104.5), the classes are built for Java 25, and
+  the pipeline runs on the Java 25 build agent
+- Compiled against the Maven 3.9.16 APIs that the Java 25 builds run (was 3.6.3) and `enforcer-api` 3.4.1, the
+  `maven-enforcer-plugin` version the parent poms use (was 3.0.0-M3). These are now `provided` dependencies, so the
+  old Maven jars are no longer carried onto the enforcer plugin's classpath
+
+### Fixed
+- Several tests were not testing what they claimed: the plugin-dependency tests added their dependency to a plugin
+  the project never saw, and the service parent pom rule's default-constructor test built the wrong rule. They now
+  test the real behaviour, and the remaining untested paths are covered (100% of lines and branches)
+
 ## [17.0.2] - 2026-11-30
 ### Fixed
 - The latest-version rules (MoJ interfaces, core domain, service parent pom) now compare a dependency only with

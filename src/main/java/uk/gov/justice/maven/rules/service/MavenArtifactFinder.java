@@ -45,15 +45,16 @@ public class MavenArtifactFinder implements ArtifactFinder {
      */
     @Override
     public Optional<Artifact> latestArtifactOf(final Dependency dependency) {
-        final int majorVersion = new DefaultArtifactVersion(dependency.getVersion()).getMajorVersion();
-        final List<ArtifactVersion> releasedVersions = releasedVersionsOf(dependency);
+        final DefaultArtifactVersion defaultArtifactVersion = new DefaultArtifactVersion(dependency.getVersion());
+        final int majorVersion = defaultArtifactVersion.getMajorVersion();
+        final List<ArtifactVersion> artifactVersions = releasedVersionsOf(dependency);
 
-        final Optional<ArtifactVersion> latestVersionWithSameMajorVersion = releasedVersions.stream()
-                .filter(releasedVersion -> releasedVersion.getMajorVersion() == majorVersion)
-                .filter(releasedVersion -> !isSnapshot(releasedVersion.toString()))
+        final Optional<ArtifactVersion> latestArtifactVersionWithSameMajorVersion = artifactVersions.stream()
+                .filter(artifactVersion -> artifactVersion.getMajorVersion() == majorVersion)
+                .filter(artifactVersion -> !isSnapshot(artifactVersion.toString()))
                 .max(naturalOrder());
 
-        return latestVersionWithSameMajorVersion.flatMap(latestVersion -> artifactOf(withVersion(dependency, latestVersion)));
+        return latestArtifactVersionWithSameMajorVersion.flatMap(artifactVersion -> artifactOf(withVersion(dependency, artifactVersion)));
     }
 
     @Override
@@ -84,9 +85,9 @@ public class MavenArtifactFinder implements ArtifactFinder {
                 dependency.getClassifier(), new DefaultArtifactHandler(dependency.getType()));
     }
 
-    private Dependency withVersion(final Dependency dependency, final ArtifactVersion version) {
-        final Dependency dependencyClone = dependency.clone();
-        dependencyClone.setVersion(version.toString());
-        return dependencyClone;
+    private Dependency withVersion(final Dependency dependency, final ArtifactVersion artifactVersion) {
+        final Dependency dependencyWithVersion = dependency.clone();
+        dependencyWithVersion.setVersion(artifactVersion.toString());
+        return dependencyWithVersion;
     }
 }

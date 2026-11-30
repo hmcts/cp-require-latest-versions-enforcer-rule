@@ -9,12 +9,16 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.io.File;
+import java.io.IOException;
 import java.util.Optional;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.core.Is.is;
 import static org.hamcrest.core.IsNull.notNullValue;
 import static org.hamcrest.core.IsNull.nullValue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verify;
 
 @ExtendWith(MockitoExtension.class)
 public class ArtifactComparatorTest {
@@ -29,7 +33,7 @@ public class ArtifactComparatorTest {
     private File file2;
 
     @BeforeEach
-    public void setup() {
+    public void loadTheTestJarsAndCreateTheArtifactComparator() {
         ClassLoader classLoader = getClass().getClassLoader();
         file1 = new File(classLoader.getResource("jars/version1.jar").getFile());
         file2 = new File(classLoader.getResource("jars/version2.jar").getFile());
@@ -55,5 +59,32 @@ public class ArtifactComparatorTest {
         assertThat(differences.toString().contains("[changed] file1"), is(true));
     }
 
+    @Test
+    public void shouldFindNoDifferencesBetweenIdenticalJars() {
 
+        final Optional<Differences> differences = artifactComparator.findDifferences(file1, file1);
+
+        assertThat(differences.isPresent(), is(false));
+    }
+
+    @Test
+    public void shouldFindNoDifferencesIfTheFilterExcludesEveryFileThatDiffers() {
+
+        final ArtifactComparator artifactComparatorMatchingNoFiles = new ArtifactComparator("^file-that-does-not-exist$", log);
+
+        final Optional<Differences> differences = artifactComparatorMatchingNoFiles.findDifferences(file1, file2);
+
+        assertThat(differences.isPresent(), is(false));
+    }
+
+    @Test
+    public void shouldLogAnErrorAndFindNoDifferencesIfAJarCannotBeRead() {
+
+        final File missingFile = new File("does-not-exist.jar");
+
+        final Optional<Differences> differences = artifactComparator.findDifferences(missingFile, file2);
+
+        assertThat(differences.isPresent(), is(false));
+        verify(log).error(eq("Couldn't read files: " + missingFile + "," + file2), any(IOException.class));
+    }
 }

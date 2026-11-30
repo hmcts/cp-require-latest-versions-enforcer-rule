@@ -11,13 +11,13 @@ import org.codehaus.plexus.component.repository.exception.ComponentLookupExcepti
 
 public class ArtifactFinderFactory {
 
-    public ArtifactFinder artifactFinderFrom(final EnforcerRuleHelper helper) throws ExpressionEvaluationException, ComponentLookupException {
-        final ArtifactRepository localRepository = (ArtifactRepository) helper.evaluate("${localRepository}");
+    public ArtifactFinder artifactFinderFrom(final EnforcerRuleHelper enforcerRuleHelper) throws ExpressionEvaluationException, ComponentLookupException {
+        final ArtifactRepository localRepository = (ArtifactRepository) enforcerRuleHelper.evaluate("${localRepository}");
         @SuppressWarnings("unchecked")
-        final List<ArtifactRepository> remoteRepositories = (List<ArtifactRepository>) helper.evaluate("${project.remoteArtifactRepositories}");
-        final ArtifactResolver resolver = (ArtifactResolver) helper.getComponent(ArtifactResolver.class);
-        final ArtifactMetadataSource artifactMetadataSource = (ArtifactMetadataSource) helper.getComponent(ArtifactMetadataSource.class);
+        final List<ArtifactRepository> remoteRepositories = (List<ArtifactRepository>) enforcerRuleHelper.evaluate("${project.remoteArtifactRepositories}");
+        final ArtifactResolver artifactResolver = (ArtifactResolver) enforcerRuleHelper.getComponent(ArtifactResolver.class);
+        final ArtifactMetadataSource artifactMetadataSource = (ArtifactMetadataSource) enforcerRuleHelper.getComponent(ArtifactMetadataSource.class);
 
-        return new MavenArtifactFinder(resolver, artifactMetadataSource, localRepository, remoteRepositories);
+        return new MavenArtifactFinder(artifactResolver, artifactMetadataSource, localRepository, remoteRepositories);
     }
 }
