@@ -4,6 +4,8 @@ on [Keep a CHANGELOG](http://keepachangelog.com/). This project adheres to
 [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
+
+## [17.0.2] - 2026-11-30
 ### Fixed
 - The latest-version rules (MoJ interfaces, core domain, service parent pom) now compare a dependency only with
   released versions that have the same major version, which is the Java version. They used to compare with the
