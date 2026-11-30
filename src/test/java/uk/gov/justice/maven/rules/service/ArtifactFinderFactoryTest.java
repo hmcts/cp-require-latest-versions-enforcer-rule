@@ -1,5 +1,7 @@
 package uk.gov.justice.maven.rules.service;
 
+import org.apache.maven.artifact.Artifact;
+import org.apache.maven.artifact.metadata.ArtifactMetadataSource;
 import org.apache.maven.artifact.repository.ArtifactRepository;
 import org.apache.maven.artifact.repository.MavenArtifactRepository;
 import org.apache.maven.artifact.resolver.ArtifactResolutionRequest;
@@ -16,10 +18,12 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.List;
 
 import static java.util.Arrays.asList;
+import static java.util.Collections.emptyList;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.core.IsInstanceOf.instanceOf;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -32,7 +36,27 @@ public class ArtifactFinderFactoryTest {
     @Mock
     private ArtifactResolver resolver;
 
+    @Mock
+    private ArtifactMetadataSource artifactMetadataSource;
+
     private ArtifactFinderFactory factory = new ArtifactFinderFactory();
+
+    @Test
+    public void shouldProduceArtifactFinderThatReadsReleasedVersionsUsingTheArtifactMetadataSourceAndRepositories() throws Exception {
+        final ArtifactRepository localRepository = new MavenArtifactRepository();
+        final List<ArtifactRepository> remoteRepositories = asList(new MavenArtifactRepository());
+
+        when(helper.evaluate("${localRepository}")).thenReturn(localRepository);
+        when(helper.evaluate("${project.remoteArtifactRepositories}")).thenReturn(remoteRepositories);
+        when(helper.getComponent(ArtifactResolver.class)).thenReturn(resolver);
+        when(helper.getComponent(ArtifactMetadataSource.class)).thenReturn(artifactMetadataSource);
+        when(artifactMetadataSource.retrieveAvailableVersions(any(Artifact.class), eq(localRepository), eq(remoteRepositories))).thenReturn(emptyList());
+
+        final ArtifactFinder artifactFinder = factory.artifactFinderFrom(helper);
+        artifactFinder.latestArtifactOf(dummyDependency());
+
+        verify(artifactMetadataSource).retrieveAvailableVersions(any(Artifact.class), eq(localRepository), eq(remoteRepositories));
+    }
 
     @Test
     public void shouldProduceArtifactFinderWithResolverAndRepositories() throws Exception {
@@ -42,6 +66,7 @@ public class ArtifactFinderFactoryTest {
         when(helper.evaluate("${localRepository}")).thenReturn(localRepository);
         when(helper.evaluate("${project.remoteArtifactRepositories}")).thenReturn(remoteRepositories);
         when(helper.getComponent(ArtifactResolver.class)).thenReturn(resolver);
+        when(helper.getComponent(ArtifactMetadataSource.class)).thenReturn(artifactMetadataSource);
         when(resolver.resolve(any(ArtifactResolutionRequest.class))).thenReturn(new ArtifactResolutionResult());
 
 

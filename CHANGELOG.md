@@ -4,6 +4,12 @@ on [Keep a CHANGELOG](http://keepachangelog.com/). This project adheres to
 [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
+### Fixed
+- The latest-version rules (MoJ interfaces, core domain, service parent pom) now compare a dependency only with
+  released versions that have the same major version, which is the Java version. They used to compare with the
+  `RELEASE` version, the one deployed most recently, so once Java 25 releases were deployed, a Java 17 build
+  using the latest Java 17 release failed (e.g. usersgroups-query-api 17.104.51 against 25.104.52). Snapshots are
+  ignored, and a 17.103.x version is still required to move to a newer 17.104.x release.
 
 ## [17.0.1] - 2024-10-18
 ### Changed
